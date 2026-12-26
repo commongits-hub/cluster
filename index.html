@@ -290,6 +290,7 @@ dialog .note{font-size:14px;color:var(--quiet);line-height:1.45;margin-top:16px}
 #faq{display:grid;grid-template-columns:36% 60%;gap:4%;align-items:start}
 .faq-lead{padding-top:12px;position:relative}
 .glyphs{display:block;width:82%;max-width:450px;height:auto;stroke:none;margin:clamp(25px,3vw,64px) 0 0}
+.faq-cube{transform-box:fill-box;transform-origin:center}
 .faq-lead .link{margin-top:18px;font-size:clamp(16px,1.25vw,22px);gap:8px}
 .faq-lead .link svg{width:17px}
 .answers{display:grid;gap:12px}
@@ -1273,9 +1274,10 @@ function linkAnswers(reduced){
     current=index
     const targets=shapes[index]
     // Snapshot every in-flight pose before changing any styles or paint order.
-    const sources=cubes.map(el=>{
+    const sources=cubes.map((el,id)=>{
       const style=getComputedStyle(el), matrix=new DOMMatrixReadOnly(style.transform)
-      return {el,x:matrix.e,y:matrix.f,opacity:style.opacity,color:style.color}
+      const angle=Math.atan2(matrix.b,matrix.a)*180/Math.PI
+      return {el,id,x:matrix.e,y:matrix.f,angle,opacity:style.opacity,color:style.color}
     })
     stop()
     const assigned=matchCubes(sources,targets)
@@ -1285,10 +1287,16 @@ function linkAnswers(reduced){
       if(reduced.matches)return
       const dx=to.x-from.x, dy=to.y-from.y, distance=Math.hypot(dx,dy)
       const bend=Math.min(.14,12/(distance||1))
-      // A shallow curve and a short ripple from top to bottom.
+      // Roll into the travel direction. Mostly vertical paths alternate sides.
+      const side=Math.abs(dx)>.3*Math.abs(dy) ? Math.sign(dx) : Math.sign(dy)*(from.id%2?1:-1)
+      const turn=side*Math.min(1,distance/14)*(9+from.id*5%7+Math.min(6,distance*.08))
+      // Use the same transform and timing for travel and rotation. Blend out
+      // the current angle on interrupted flights, then land exactly upright.
       const frames=Array.from({length:7},(_,k)=>{
-        const t=k/6, arc=Math.sin(t*Math.PI)*bend
-        return {transform:move(from.x+dx*t-dy*arc,from.y+dy*t+dx*arc)}
+        const t=k/6, lift=k===6?0:Math.sin(t*Math.PI), arc=lift*bend
+        const angle=turn*lift+(t<.5?from.angle*(1-lift):0)
+        const position=move(from.x+dx*t-dy*arc,from.y+dy*t+dx*arc)
+        return {transform:position+' rotate('+angle+'deg)'}
       })
       Object.assign(frames[0],{color:from.color,opacity:from.opacity})
       Object.assign(frames[6],{color:to.color,opacity:1})
