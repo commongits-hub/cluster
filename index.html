@@ -303,8 +303,8 @@ dialog .note{font-size:14px;color:var(--quiet);line-height:1.45;margin-top:16px}
 .answers p{max-width:38em;font-size:clamp(16px,1.25vw,22px);margin:-3px 6% 30px 0;line-height:1.6}
 footer{position:relative;isolation:isolate;overflow:hidden;color:white;background:linear-gradient(115deg,#1436dc,#244aff 54%,#4767ff)}
 footer .wrap{position:relative}
-.footer-art{position:absolute;inset:0;z-index:-1;mask-image:linear-gradient(115deg,transparent 15%,#000 68%)}
-.footer-art svg{width:100%;height:100%;stroke:#c4ffffa6;stroke-width:1}
+.footer-art{position:absolute;inset:0 0 22% max(35%,calc(50% - 246px));z-index:-1;pointer-events:none}
+.footer-art canvas{display:block;width:100%;height:100%}
 .final-call{padding-block:clamp(66px,6.6vw,130px)}
 .final-call h2{font-size:clamp(52px,6.7vw,126px);margin-bottom:32px}
 .final-call .pill{background:white;color:var(--ink);gap:22px}
@@ -364,7 +364,7 @@ footer .wrap{position:relative}
   .answers summary{font-size:17px;min-height:68px;padding-block:15px;gap:10px}
   .answers summary svg{width:28px;height:28px;padding:6px}
   .answers p{font-size:15px;margin:0 0 20px}
-  .footer-art{inset:0;mask-image:linear-gradient(145deg,transparent 35%,#000c 75%)}
+  .footer-art{inset:34% 0 24% 26%}
   .glyphs{width:33%;max-width:175px;position:absolute;right:0;top:50%;transform:translateY(-50%);margin:0}
   .faq-lead{max-width:100%}
   :lang(ko) .faq-lead h2{font-size:min(6.9vw,43px);max-width:61%;line-height:1.16}
@@ -724,8 +724,8 @@ html:has(#app:not([hidden])){scroll-padding:0;background:#fff;scroll-behavior:au
 @keyframes fill-arc{from{stroke-dasharray:0 30000}}
 @keyframes cycle-marks{to{rotate:90deg}}
 @keyframes pop{from{scale:.64;opacity:.14}68%{scale:1.07;opacity:1}}
-@keyframes tile-shift{from{translate:var(--dx) var(--dy);opacity:.35}70%{translate:0 -3px;opacity:1}}
-@keyframes drift-line{from{transform:scale(1.06) translate(-2%,1%)}to{transform:scale(1.13) translate(4%,-4%)}}
+@keyframes glyph-lift{from{translate:0 11px}to{translate:0}}
+@keyframes glyph-appear{from{opacity:.2}}
 @keyframes current-dash{to{stroke-dashoffset:-42}}
 @keyframes pass{from{translate:-10px;opacity:.3}}
 @media(prefers-reduced-motion:no-preference){
@@ -754,7 +754,8 @@ html:has(#app:not([hidden])){scroll-padding:0;background:#fff;scroll-behavior:au
   .legend button.arrive,.answers details.arrive{animation:row-in .52s ease-out calc(var(--order)*68ms) backwards}
   .legend button.arrive:before,.app-tabs a[aria-current]:after{
     transform-origin:left;animation:draw-line .72s cubic-bezier(.24,.84,.28,1) calc(var(--order,0)*90ms) backwards}
-  .glyphs.onstage .glyph-pixels use{animation:tile-shift .46s cubic-bezier(.16,.72,.19,1) var(--lag) backwards}
+  .glyphs.onstage .glyph-pixels use{animation:glyph-lift .39s cubic-bezier(.19,.75,.21,1)}
+  .glyphs.onstage .glyph-pixels use:last-child{animation-name:glyph-lift,glyph-appear}
   .answers details{transition:background .24s}
   .answers details[open] p{animation:row-in .28s ease-out}
   .answers summary svg{transition:transform .33s cubic-bezier(.21,.8,.18,1),background .2s,color .2s}
@@ -763,7 +764,6 @@ html:has(#app:not([hidden])){scroll-padding:0;background:#fff;scroll-behavior:au
     .answers details::details-content{overflow:clip;block-size:0;transition:block-size .3s cubic-bezier(.25,.76,.22,1),content-visibility .3s allow-discrete}
     .answers details[open]::details-content{block-size:auto}
   }
-  footer.onstage .footer-art svg{animation:drift-line 8s ease-in-out alternate infinite}
   #docs[open] li{animation:lift-copy .44s ease-out backwards}
   #docs[open] li:nth-child(2){animation-delay:.07s}
   #docs[open] li:nth-child(3){animation-delay:.14s}
@@ -778,7 +778,7 @@ html:has(#app:not([hidden])){scroll-padding:0;background:#fff;scroll-behavior:au
   .complete{animation:pop .47s ease-out backwards}
   #app[data-page=done] .map-node.arrival .map-tag{animation:pop .44s ease-out .76s}
   body:not(.still) .atlas:has(.drifting) #current-route{animation:current-dash 1.45s linear infinite}
-  body:has(#docs[open],#nav.open) :is(.dial .calibration,.footer-art svg){animation-play-state:paused}
+  body:has(#docs[open],#nav.open) .dial .calibration{animation-play-state:paused}
 }
 </style>
 </head>
@@ -941,38 +941,54 @@ html:has(#app:not([hidden])){scroll-padding:0;background:#fff;scroll-behavior:au
       <button data-docs class="link"><span data-ko="첫 전송 가이드">Read the transfer guide</span><svg><use href="#jump"/></svg></button>
       <svg class="glyphs" aria-hidden="true" viewBox="0 0 360 280">
   <defs>
-    <linearGradient id="tileFace" x1="0" y1="0" x2=".36" y2="1">
-      <stop stop-color="#548bff"/><stop offset=".32" stop-color="#3062ff"/><stop offset="1" stop-color="#1634ea"/>
+    <linearGradient id="glyph-face" x1=".2" y1="0" x2=".82" y2=".95">
+      <stop stop-color="#7eb6ff"/><stop offset=".16" stop-color="#4d85ff"/>
+      <stop offset=".43" stop-color="#2954fb"/><stop offset=".82" stop-color="#1639df"/>
+      <stop offset="1" stop-color="#3059ff"/>
     </linearGradient>
-    <linearGradient id="tileSide" x1="0" y1="0" x2="1" y2=".4">
-      <stop stop-color="#0e1a88"/><stop offset="1" stop-color="#2342de"/>
+    <linearGradient id="glyph-side" x1=".1" y1="0" x2=".24" y2="1">
+      <stop stop-color="#a2ceff"/><stop offset=".16" stop-color="#3d70fe"/>
+      <stop offset=".28" stop-color="#1d3bcf"/><stop offset=".47" stop-color="#0c208e"/>
+      <stop offset=".62" stop-color="#1d4aeb"/><stop offset=".8" stop-color="#0b1d8c"/>
+      <stop offset=".93" stop-color="#294ef3"/><stop offset="1" stop-color="#10239b"/>
     </linearGradient>
-    <linearGradient id="tileTop" x1=".18" y1="1" x2=".85" y2="0">
-      <stop stop-color="#6594ff"/><stop offset="1" stop-color="#c8e1ff"/>
+    <linearGradient id="glyph-edge" x1=".21" y1="0" x2=".46" y2=".92">
+      <stop stop-color="#eefaff"/><stop offset=".11" stop-color="#a0d0ff"/>
+      <stop offset=".43" stop-color="#6c93ff"/><stop offset=".79" stop-color="#2b55ff"/>
+      <stop offset="1" stop-color="#688dff"/>
     </linearGradient>
-    <g id="tile">
-      <path d="M0 0 11-9H33L22 0Z" fill="url(#tileTop)" stroke="#4970fd" stroke-width="1.6"/>
-      <path d="M22 0 33-9V13L22 22Z" fill="url(#tileSide)" stroke="#0e219e" stroke-width="1.6"/>
-      <rect width="22" height="22" rx="1.7" fill="url(#tileFace)" stroke="#1d39db" stroke-width="1.6"/>
-      <path d="M.6 17V2Q.6.5 2 .5H21L32-8.5" stroke="#e2f4ff" stroke-width=".9" opacity=".72" fill="none"/>
+    <radialGradient id="glyph-shadow"><stop stop-color="#183680" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#2b58c1" stop-opacity="0"/></radialGradient>
+    <pattern id="specks" width="15" height="15" patternUnits="userSpaceOnUse">
+      <circle cx="7.5" cy="7.5" r=".9" fill="#8ca9f8"/>
+    </pattern>
+    <g id="ask">
+      <path d="M98 75C98 36 132 12 177 12C225 12 254 37 254 75
+        C254 103 238 116 217 128C201 138 196 143 196 153
+        Q196 161 188 161H155Q147 161 147 153
+        C147 130 156 118 182 101C199 90 204 84 204 73
+        C204 59 193 50 176 50C157 50 148 60 146 76
+        Q145 83 137 83H106Q98 83 98 75Z"/>
+      <circle cx="171.5" cy="205" r="23.5"/>
     </g>
-    <radialGradient id="tileShadow">
-      <stop stop-color="#385aaa" stop-opacity=".3"/><stop offset="1" stop-color="#749aff" stop-opacity="0"/>
-    </radialGradient>
-    <pattern id="specks" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r=".82" fill="#a1b5fe"/></pattern>
+    <path id="unavailable" d="M92 68 118 42Q123 37 128 42L173 87 218 42Q223 37 228 42L254 68Q259 73 254 78L209 123 254 168Q259 173 254 178L228 204Q223 209 218 204L173 159 128 204Q123 209 118 204L92 178Q87 173 92 168L137 123 92 78Q87 73 92 68Z"/>
+    <g id="transfer-symbol">
+      <path id="rightward" d="M70 58H197V26Q197 17 205 23L277 73Q283 78 277 83L205 133Q197 139 197 130V98H70Q62 98 62 90V66Q62 58 70 58Z"/>
+      <use href="#rightward" transform="rotate(180 171 125)"/>
+    </g>
+    <path id="return-symbol" d="M63 89 145 24Q154 17 154 27V66H199C245 66 283 94 283 144S245 222 199 222H130Q122 222 122 214V184Q122 176 130 176H199C219 176 235 165 235 144S219 112 199 112H154V151Q154 161 145 154Z"/>
+    <g id="history-symbol">
+      <path fill-rule="evenodd" d="M173 22a101 101 0 1 0 0 202a101 101 0 1 0 0-202M173 57a66 66 0 1 0 0 132a66 66 0 1 0 0-132"/>
+      <path d="M160 79a13 13 0 0 1 26 0V116L212 132a13 13 0 0 1-14 22l-32-20q-6-4-6-11Z"/>
+    </g>
   </defs>
-  <rect x="14" y="35" width="332" height="212" fill="url(#specks)" opacity=".55"/>
-  <ellipse cx="172" cy="248" rx="105" ry="18" fill="url(#tileShadow)"/>
-  <g fill="none" stroke="#b5c8fb" opacity=".8" stroke-width=".8">
-    <ellipse cx="177" cy="246" rx="124" ry="18"/>
-    <ellipse cx="177" cy="246" rx="154" ry="24" stroke-dasharray="3 5"/>
+  <rect x="14" y="28" width="332" height="203" fill="url(#specks)" opacity=".52"/>
+  <g fill="none" stroke="#adc0fa">
+    <ellipse cx="180" cy="253" rx="119" ry="15" opacity=".6"/>
+    <ellipse cx="180" cy="253" rx="151" ry="22" opacity=".42" stroke-dasharray="3 6"/>
   </g>
-  <g transform="translate(78 19) skewY(11) skewX(-5)">
-    <use href="#tile" transform="translate(-30 132) scale(.52)"/>
-    <use href="#tile" transform="translate(217 52) scale(.76)"/>
-    <use href="#tile" transform="translate(193 127) scale(.33)"/>
-    <g class="glyph-pixels"></g>
-  </g>
+  <ellipse cx="180" cy="253" rx="94" ry="13" fill="url(#glyph-shadow)"/>
+  <g class="glyph-pixels"></g>
 </svg>
 
     </div>
@@ -1001,7 +1017,7 @@ html:has(#app:not([hidden])){scroll-padding:0;background:#fff;scroll-behavior:au
   </section>
 </main>
 <footer>
-  <div class="footer-art" aria-hidden="true"><svg viewBox="0 0 1100 490" preserveAspectRatio="none"><path d="M0 290C260 310 360 10 575 95 S830 505 1100 60"/><path d="M0 294C260 303 360 23 575 100 S830 493 1100 54"/><path d="M0 298C260 296 360 36 575 105 S830 481 1100 48"/><path d="M0 302C260 289 360 49 575 110 S830 469 1100 42"/><path d="M0 306C260 282 360 62 575 115 S830 457 1100 36"/><path d="M0 310C260 275 360 75 575 120 S830 445 1100 30"/><path d="M0 314C260 268 360 88 575 125 S830 433 1100 24"/><path d="M0 318C260 261 360 101 575 130 S830 421 1100 18"/><path d="M0 322C260 254 360 114 575 135 S830 409 1100 12"/><path d="M0 326C260 247 360 127 575 140 S830 397 1100 6"/><path d="M0 330C260 240 360 140 575 145 S830 385 1100 0"/><path d="M0 334C260 233 360 153 575 150 S830 373 1100 -6"/><path d="M0 338C260 226 360 166 575 155 S830 361 1100 -12"/><path d="M0 342C260 219 360 179 575 160 S830 349 1100 -18"/><path d="M0 346C260 212 360 192 575 165 S830 337 1100 -24"/><path d="M0 350C260 205 360 205 575 170 S830 325 1100 -30"/><path d="M0 354C260 198 360 218 575 175 S830 313 1100 -36"/><path d="M0 358C260 191 360 231 575 180 S830 301 1100 -42"/><path d="M0 362C260 184 360 244 575 185 S830 289 1100 -48"/><path d="M0 366C260 177 360 257 575 190 S830 277 1100 -54"/><path d="M0 370C260 170 360 270 575 195 S830 265 1100 -60"/><path d="M0 374C260 163 360 283 575 200 S830 253 1100 -66"/><path d="M0 378C260 156 360 296 575 205 S830 241 1100 -72"/><path d="M0 382C260 149 360 309 575 210 S830 229 1100 -78"/><path d="M0 386C260 142 360 322 575 215 S830 217 1100 -84"/><path d="M0 390C260 135 360 335 575 220 S830 205 1100 -90"/><path d="M0 394C260 128 360 348 575 225 S830 193 1100 -96"/><path d="M0 398C260 121 360 361 575 230 S830 181 1100 -102"/><path d="M0 402C260 114 360 374 575 235 S830 169 1100 -108"/><path d="M0 406C260 107 360 387 575 240 S830 157 1100 -114"/><path d="M0 410C260 100 360 400 575 245 S830 145 1100 -120"/><path d="M0 414C260 93 360 413 575 250 S830 133 1100 -126"/><path d="M0 418C260 86 360 426 575 255 S830 121 1100 -132"/><path d="M0 422C260 79 360 439 575 260 S830 109 1100 -138"/><path d="M0 426C260 72 360 452 575 265 S830 97 1100 -144"/><path d="M0 430C260 65 360 465 575 270 S830 85 1100 -150"/><path d="M0 434C260 58 360 478 575 275 S830 73 1100 -156"/><path d="M0 438C260 51 360 491 575 280 S830 61 1100 -162"/><path d="M0 442C260 44 360 504 575 285 S830 49 1100 -168"/><path d="M0 446C260 37 360 517 575 290 S830 37 1100 -174"/><path d="M0 450C260 30 360 530 575 295 S830 25 1100 -180"/><path d="M0 454C260 23 360 543 575 300 S830 13 1100 -186"/><path d="M0 458C260 16 360 556 575 305 S830 1 1100 -192"/><path d="M0 462C260 9 360 569 575 310 S830 -11 1100 -198"/><path d="M0 466C260 2 360 582 575 315 S830 -23 1100 -204"/><path d="M0 470C260 -5 360 595 575 320 S830 -35 1100 -210"/><path d="M0 474C260 -12 360 608 575 325 S830 -47 1100 -216"/><path d="M0 478C260 -19 360 621 575 330 S830 -59 1100 -222"/></svg></div>
+  <div class="footer-art" aria-hidden="true"><canvas></canvas></div>
   <div class="wrap">
     <div class="final-call">
       <h2 data-ko="첫 전송을 시작하세요.">Make your move.</h2>
@@ -1098,35 +1114,21 @@ function openGuide() {
 function linkAnswers() {
   const group = $('.glyph-pixels')
   const items = $$('.answers details')
-  // Seven rows of seven tiles. Each open question gets its own symbol.
-  const icons = [
-    [62,99,99,6,12,0,12],
-    [65,34,20,8,20,34,65],
-    [4,126,4,0,16,63,16],
-    [16,32,126,65,0,1,30],
-    [62,73,73,77,65,65,62]
-  ]
-  let current = -1
-  function draw() {
-    const index = Math.max(0,items.findIndex(el=>el.open))
-    if (index===current) return
+  const icons = ['ask','unavailable','transfer-symbol','return-symbol','history-symbol']
+  let current=-1
+  function draw(){
+    const index=Math.max(0,items.findIndex(el=>el.open))
+    if(index===current)return
     current=index
-    const tiles=[]
-    // Move each block from the closest unused point on the previous symbol.
-    const previous=$$('use',group).map(el=>[+el.getAttribute('x'),+el.getAttribute('y')])
-    icons[index].forEach((bits,row)=>{
-      // Paint from back to front so each tile conceals its neighbour's edge.
-      for(let col=6;col>=0;col--) {
-        if(!(bits & (64>>col))) continue
-        const x=25*col,y=25*row
-        const distance=([a,b])=>(a-x)**2+(b-y)**2
-        previous.sort((a,b)=>distance(b)-distance(a))
-        const [sx,sy]=previous.pop()||[x-13,y-25]
-        const vars='--dx:'+(sx-x)+'px;--dy:'+(sy-y)+'px;--lag:'+(row+6-col)*18+'ms'
-        tiles.push('<use href="#tile" x="'+x+'" y="'+y+'" style="'+vars+'"/>')
-      }
-    })
-    group.innerHTML='<g>'+tiles.join('')+'</g>'
+    // All faces share a single silhouette. The shallow extrusion gives
+    // the mark a continuous edge and keeps its dot centered under the stem.
+    const shape='#'+icons[index]
+    const layers=[]
+    for(let z=14;z>0;z--){
+      layers.push('<use href="'+shape+'" x="'+z+'" y="'+z*.6+'" fill="url(#glyph-side)" stroke="url(#glyph-side)" stroke-width="1.2"/>')
+    }
+    layers.push('<use href="'+shape+'" fill="url(#glyph-face)" stroke="url(#glyph-edge)" stroke-width="2.4"/>')
+    group.innerHTML=layers.join('')
   }
   items.forEach(item=>item.addEventListener('toggle',draw))
   draw()
@@ -2274,7 +2276,8 @@ function startContent(){
   const watch=new IntersectionObserver(records=>{
     for(const {target,isIntersecting} of records)target.classList.toggle('onstage',isIntersecting)
   })
-  $$('.hero,.dial,.glyphs,footer').forEach(el=>watch.observe(el))
+  $$('.hero,.dial,.glyphs').forEach(el=>watch.observe(el))
+  footerWave(reduced)
 
   const links=$$('#nav a[href^="#"]')
   const sections=links.map(link=>$(link.hash))
@@ -2300,6 +2303,83 @@ function startContent(){
   addEventListener('scroll',update,{passive:true})
   new ResizeObserver(update).observe(landing)
   update()
+}
+
+;
+// A moving cross-section defines both banks of a single ribbon. All curves
+// interpolate between them, so the lines remain ordered through every bend.
+function footerWave(reduced){
+  const canvas=$('.footer-art canvas')
+  const ctx=canvas.getContext('2d')
+  const phone=matchMedia('(max-width:749px)')
+  const steps=48, center=new Float32Array(steps+1), width=new Float32Array(steps+1)
+  let visible=false,frame=0,last=0,phase=0,lines=0
+  function draw(){
+    const w=canvas.width,h=canvas.height
+    const dx=w/steps
+    ctx.clearRect(0,0,w,h)
+    for(let j=0;j<=steps;j++){
+      const u=j/steps
+      const wave=9.2*u-phase
+      const mid=.61-.14*u+.17*Math.cos(8.2*u-.51)+.078*Math.sin(wave)+.022*Math.sin(2*wave+.8)
+      center[j]=h*(mid-.11*(1-u)**6)
+      width[j]=h*(.17+.055*Math.cos(7.6*u-phase*.5+1.7))
+    }
+    ctx.beginPath()
+    for(let k=0;k<lines;k++){
+      const f=k*2/(lines-1)-1
+      let y=center[0]+width[0]*f
+      ctx.moveTo(0,y)
+      for(let j=1;j<=steps;j++){
+        const next=center[j]+width[j]*f
+        ctx.quadraticCurveTo((j-1)*dx,y,(j-.5)*dx,(y+next)/2)
+        y=next
+      }
+      ctx.lineTo(w,y)
+    }
+    ctx.stroke()
+  }
+  function resize(){
+    const rect=canvas.getBoundingClientRect()
+    if(!rect.width||!rect.height)return
+    const dpr=Math.min(devicePixelRatio||1,2,1350/rect.width)
+    canvas.width=Math.round(rect.width*dpr)
+    canvas.height=Math.round(rect.height*dpr)
+    lines=phone.matches?12:Math.max(15,Math.min(28,Math.round(rect.height/14)))
+    ctx.lineWidth=Math.max(.9,dpr*(phone.matches ? .92 : 1.1))
+    const ink=ctx.createLinearGradient(0,0,canvas.width,0)
+    ink.addColorStop(.05,'#c4faff00')
+    ink.addColorStop(.26,'#c4faff18')
+    ink.addColorStop(.54,'#c4faff91')
+    ink.addColorStop(.83,'#e1fcffbb')
+    ink.addColorStop(1,'#bdeaff80')
+    ctx.strokeStyle=ink
+    if(visible)draw()
+  }
+  function tick(now){
+    if(last)phase+=Math.min(now-last,50)*.00072
+    last=now
+    draw()
+    frame=requestAnimationFrame(tick)
+  }
+  function sync(){
+    const running=visible&&!reduced.matches&&!document.hidden&&!docs.open&&!nav.classList.contains('open')&&app.hidden
+    if(!running){
+      cancelAnimationFrame(frame)
+      frame=last=0
+    }else if(!frame)frame=requestAnimationFrame(tick)
+  }
+  new ResizeObserver(resize).observe(canvas)
+  new IntersectionObserver(entries=>{
+    // Fast anchor navigation can queue both exit and entry in one callback.
+    visible=entries.at(-1).isIntersecting
+    if(visible)resize()
+    sync()
+  }).observe(canvas)
+  const overlay=new MutationObserver(sync)
+  for(const el of [app,docs,nav])overlay.observe(el,{attributes:true,attributeFilter:['hidden','open','class']})
+  document.addEventListener('visibilitychange',sync)
+  reduced.addEventListener('change',sync)
 }
 
 ;start()
