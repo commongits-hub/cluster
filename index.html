@@ -724,14 +724,6 @@ html:has(#app:not([hidden])){scroll-padding:0;background:#fff;scroll-behavior:au
 @keyframes fill-arc{from{stroke-dasharray:0 30000}}
 @keyframes cycle-marks{to{rotate:90deg}}
 @keyframes pop{from{scale:.64;opacity:.14}68%{scale:1.07;opacity:1}}
-@keyframes glyph-lift{from{translate:0 11px}to{translate:0}}
-@keyframes glyph-appear{from{opacity:.2}}
-@keyframes fit-cube{
-  from{translate:var(--dx) var(--dy);opacity:0}
-  35%{opacity:1}
-  80%{translate:0 -1px}
-  to{translate:0 0}
-}
 @keyframes current-dash{to{stroke-dashoffset:-42}}
 @keyframes pass{from{translate:-10px;opacity:.3}}
 @media(prefers-reduced-motion:no-preference){
@@ -760,9 +752,6 @@ html:has(#app:not([hidden])){scroll-padding:0;background:#fff;scroll-behavior:au
   .legend button.arrive,.answers details.arrive{animation:row-in .52s ease-out calc(var(--order)*68ms) backwards}
   .legend button.arrive:before,.app-tabs a[aria-current]:after{
     transform-origin:left;animation:draw-line .72s cubic-bezier(.24,.84,.28,1) calc(var(--order,0)*90ms) backwards}
-  .glyphs.onstage .glyph-pixels>use{animation:glyph-lift .39s cubic-bezier(.19,.75,.21,1)}
-  .glyphs.onstage .glyph-pixels>use:last-child{animation-name:glyph-lift,glyph-appear}
-  .glyphs.onstage .faq-cube{animation:fit-cube .56s cubic-bezier(.2,.72,.28,1) var(--wait) backwards}
   .answers details{transition:background .24s}
   .answers details[open] p{animation:row-in .28s ease-out}
   .answers summary svg{transition:transform .33s cubic-bezier(.21,.8,.18,1),background .2s,color .2s}
@@ -948,22 +937,6 @@ html:has(#app:not([hidden])){scroll-padding:0;background:#fff;scroll-behavior:au
       <button data-docs class="link"><span data-ko="첫 전송 가이드">Read the transfer guide</span><svg><use href="#jump"/></svg></button>
       <svg class="glyphs" aria-hidden="true" viewBox="0 0 360 280">
   <defs>
-    <linearGradient id="glyph-face" x1=".2" y1="0" x2=".82" y2=".95">
-      <stop stop-color="#7eb6ff"/><stop offset=".16" stop-color="#4d85ff"/>
-      <stop offset=".43" stop-color="#2954fb"/><stop offset=".82" stop-color="#1639df"/>
-      <stop offset="1" stop-color="#3059ff"/>
-    </linearGradient>
-    <linearGradient id="glyph-side" x1=".1" y1="0" x2=".24" y2="1">
-      <stop stop-color="#a2ceff"/><stop offset=".16" stop-color="#3d70fe"/>
-      <stop offset=".28" stop-color="#1d3bcf"/><stop offset=".47" stop-color="#0c208e"/>
-      <stop offset=".62" stop-color="#1d4aeb"/><stop offset=".8" stop-color="#0b1d8c"/>
-      <stop offset=".93" stop-color="#294ef3"/><stop offset="1" stop-color="#10239b"/>
-    </linearGradient>
-    <linearGradient id="glyph-edge" x1=".21" y1="0" x2=".46" y2=".92">
-      <stop stop-color="#eefaff"/><stop offset=".11" stop-color="#a0d0ff"/>
-      <stop offset=".43" stop-color="#6c93ff"/><stop offset=".79" stop-color="#2b55ff"/>
-      <stop offset="1" stop-color="#688dff"/>
-    </linearGradient>
     <radialGradient id="glyph-shadow"><stop stop-color="#183680" stop-opacity=".26"/>
       <stop offset="1" stop-color="#2b58c1" stop-opacity="0"/></radialGradient>
     <pattern id="specks" width="15" height="15" patternUnits="userSpaceOnUse">
@@ -985,16 +958,6 @@ html:has(#app:not([hidden])){scroll-padding:0;background:#fff;scroll-behavior:au
       <rect width="16" height="16" rx="1.6" fill="currentColor" stroke="none"/>
       <path d="M.65 14V1.6Q.65 .6 1.6 .6H15L21 -4.5" fill="none" stroke="#d9eaff" stroke-opacity=".74" stroke-width=".9"/>
     </g>
-    <path id="unavailable" d="M92 68 118 42Q123 37 128 42L173 87 218 42Q223 37 228 42L254 68Q259 73 254 78L209 123 254 168Q259 173 254 178L228 204Q223 209 218 204L173 159 128 204Q123 209 118 204L92 178Q87 173 92 168L137 123 92 78Q87 73 92 68Z"/>
-    <g id="transfer-symbol">
-      <path id="rightward" d="M70 58H197V26Q197 17 205 23L277 73Q283 78 277 83L205 133Q197 139 197 130V98H70Q62 98 62 90V66Q62 58 70 58Z"/>
-      <use href="#rightward" transform="rotate(180 171 125)"/>
-    </g>
-    <path id="return-symbol" d="M63 89 145 24Q154 17 154 27V66H199C245 66 283 94 283 144S245 222 199 222H130Q122 222 122 214V184Q122 176 130 176H199C219 176 235 165 235 144S219 112 199 112H154V151Q154 161 145 154Z"/>
-    <g id="history-symbol">
-      <path fill-rule="evenodd" d="M173 22a101 101 0 1 0 0 202a101 101 0 1 0 0-202M173 57a66 66 0 1 0 0 132a66 66 0 1 0 0-132"/>
-      <path d="M160 79a13 13 0 0 1 26 0V116L212 132a13 13 0 0 1-14 22l-32-20q-6-4-6-11Z"/>
-    </g>
   </defs>
   <rect x="14" y="28" width="332" height="203" fill="url(#specks)" opacity=".52"/>
   <g fill="none" stroke="#adc0fa">
@@ -1002,7 +965,7 @@ html:has(#app:not([hidden])){scroll-padding:0;background:#fff;scroll-behavior:au
     <ellipse cx="180" cy="253" rx="151" ry="22" opacity=".42" stroke-dasharray="3 6"/>
   </g>
   <ellipse cx="180" cy="253" rx="94" ry="13" fill="url(#glyph-shadow)"/>
-  <g class="glyph-pixels"></g>
+  <g class="glyph-pixels" transform="translate(101.6 16.3) scale(.94444)"></g>
 </svg>
 
     </div>
@@ -1125,57 +1088,6 @@ function openGuide() {
   docs.showModal()
   docs.scrollTop = 0
 }
-function cubeQuestion(){
-  // Fractional offsets round the shoulder without bending the cube faces.
-  // Column offsets for the arch, followed by horizontal runs down the hook.
-  const cells=[]
-  const crown=[2.25,1.16,.45,.09,0,.09,.45,1.16,2.22]
-  const heights=[2,3,2,2,2,2,2,3,3]
-  crown.forEach((top,x)=>{
-    for(let i=0;i<heights[x];i++)cells.push([x,top+i])
-  })
-  const stem=[7,6.14,4.9,3.8,3.5,3.5]
-  stem.forEach((left,i)=>{
-    cells.push([left,4.16+i])
-    if(i)cells.push([left+1,4.16+i])
-  })
-  for(const x of [3.5,4.5])for(const y of [10.97,11.97])cells.push([x,y,true])
-  // Farther cubes first so the top and right facets meet cleanly.
-  cells.sort(([x,y],[a,b])=>y-b||a-x)
-  const blocks=cells.map(([x,y,dot],k)=>{
-    const light=Math.max(0,.27-.026*y-.019*x)
-    const side=x===4 ? (k%2?1:-1) : Math.sign(x-4)
-    const dx=side*(24+k*17%54)
-    const dy=(k*19%54-27)+(y<2?22:y>9?-20:0)
-    const wait=Math.round(19*y+(k*23%86))
-    const style='--dx:'+dx+'px;--dy:'+dy+'px;--wait:'+wait+'ms;color:rgb(165 218 255 / '+light.toFixed(2)+')'
-    return '<use class="faq-cube'+(dot?' faq-dot':'')+'" href="#ask-cube" x="'+(18*x).toFixed(2)+
-      '" y="'+(18*(y+.046*(x-4))).toFixed(2)+'" style="'+style+'"/>'
-  })
-  return '<g transform="translate(101.6 16.3) scale(.94444)">'+blocks.join('')+'</g>'
-}
-function linkAnswers() {
-  const group = $('.glyph-pixels')
-  const items = $$('.answers details')
-  const question=cubeQuestion()
-  const icons = ['unavailable','transfer-symbol','return-symbol','history-symbol']
-  let current=-1
-  function draw(){
-    const index=Math.max(0,items.findIndex(el=>el.open))
-    if(index===current)return
-    current=index
-    if(index===0){group.innerHTML=question;return}
-    const shape='#'+icons[index-1]
-    const layers=[]
-    for(let z=14;z>0;z--){
-      layers.push('<use href="'+shape+'" x="'+z+'" y="'+z*.6+'" fill="url(#glyph-side)" stroke="url(#glyph-side)" stroke-width="1.2"/>')
-    }
-    layers.push('<use href="'+shape+'" fill="url(#glyph-face)" stroke="url(#glyph-edge)" stroke-width="2.4"/>')
-    group.innerHTML=layers.join('')
-  }
-  items.forEach(item=>item.addEventListener('toggle',draw))
-  draw()
-}
 let labelCube
 function prepareCube() {
   if (!labelCube) labelCube=mountSculpture()
@@ -1184,7 +1096,6 @@ function start() {
   renderBalances()
   buildMap()
   const flow = animateIslands()
-  linkAnswers()
   menu.onclick = () => {
     const open = !nav.classList.contains('open')
     setMenu(open)
@@ -1239,6 +1150,165 @@ function start() {
   startRouting()
   startContent()
   if(app.hidden)prepareCube()
+}
+
+;
+function cubeQuestion(){
+  // Fractional offsets round the shoulder without bending the cube faces.
+  // Column offsets for the arch, followed by horizontal runs down the hook.
+  const cells=[]
+  const crown=[2.25,1.16,.45,.09,0,.09,.45,1.16,2.22]
+  const heights=[2,3,2,2,2,2,2,3,3]
+  crown.forEach((top,x)=>{
+    for(let i=0;i<heights[x];i++)cells.push([x,top+i])
+  })
+  const stem=[7,6.14,4.9,3.8,3.5,3.5]
+  stem.forEach((left,i)=>{
+    cells.push([left,4.16+i])
+    if(i)cells.push([left+1,4.16+i])
+  })
+  for(const x of [3.5,4.5])for(const y of [10.97,11.97])cells.push([x,y,true])
+  return cells.map(([x,y,dot])=>[x-4,y-6,dot])
+}
+
+function faqShapes(){
+  const cross=[],swap=[],back=[],clock=[]
+  for(const sign of [-1,1]){
+    for(const side of [-1,1]){
+      cross.push([side*.5,sign*.5])
+      for(let k=1;k<=4;k++){
+        cross.push([side*(k-.5),sign*(k+.38)],[side*(k+.5),sign*(k+.38)])
+      }
+    }
+    for(let x=-5;x<=3;x++)swap.push([sign*x,sign*-2.5])
+    for(let x=-2;x<=1;x++)back.push([x,-2.5+sign*.5])
+  }
+  // Each arrowhead is three columns of one, three and five blocks.
+  for(let i=0;i<3;i++)for(let y=-i;y<=i;y++){
+    swap.push([6-i,y-2.5],[i-6,2.5-y])
+    back.push([i-5,y-2.5])
+  }
+  back.push([2,-2.88],[2,-1.88],[3,-2.45],[3,-1.45],[3.95,-1.66],
+    [3.3,-.42],[4.32,-.68],[4.32,.32],[3.3,.58],[3.95,1.32],
+    [3,1.65],[3,2.65],[2,2.06],[2,3.06],[1,2.18],[1,3.18],
+    [0,2.18],[0,3.18],[-1,3.18])
+  for(let i=0;i<30;i++){
+    const angle=i*Math.PI/15
+    clock.push([5.12*Math.sin(angle),-5.12*Math.cos(angle)])
+  }
+  clock.push([0,-3.15],[0,-2.1],[0,-1.05],[0,0],[1.05,.59],[2.1,1.18])
+
+  // Back to front in a shared coordinate system. Keep lighting fixed in space.
+  return [cubeQuestion(),cross,swap,back,clock].map(cells=>
+    cells.sort(([x,y],[a,b])=>y-b||a-x).map(([x,y,dot])=>({
+      x:18*(x+4), y:18*(y+6+.046*x), dot:!!dot,
+      color:'rgb(165 218 255 / '+Math.max(0,.27-.026*(y+6)-.019*(x+4)).toFixed(2)+')'
+    })))
+}
+
+// Minimum squared travel gives neighbouring cubes short, non-crossing paths.
+// Solve the assignment once per change, never during an animation frame.
+function matchCubes(sources,targets){
+  const n=targets.length
+  const costs=sources.map(s=>targets.map(t=>(s.x-t.x)**2+(s.y-t.y)**2))
+  // Hungarian algorithm. Column zero starts each search for a free target.
+  const u=new Float64Array(n+1), v=new Float64Array(n+1)
+  const owner=new Int16Array(n+1), previous=new Int16Array(n+1)
+  for(let row=1;row<=n;row++){
+    owner[0]=row
+    const best=new Float64Array(n+1).fill(Infinity), seen=new Uint8Array(n+1)
+    let column=0
+    do{
+      seen[column]=1
+      const i=owner[column]
+      let delta=Infinity, next=0
+      for(let j=1;j<=n;j++)if(!seen[j]){
+        const cost=costs[i-1][j-1]-u[i]-v[j]
+        if(cost<best[j]){best[j]=cost;previous[j]=column}
+        if(best[j]<delta){delta=best[j];next=j}
+      }
+      for(let j=0;j<=n;j++){
+        if(seen[j]){u[owner[j]]+=delta;v[j]-=delta}
+        else best[j]-=delta
+      }
+      column=next
+    }while(owner[column])
+    do{
+      const parent=previous[column]
+      owner[column]=owner[parent]
+      column=parent
+    }while(column)
+  }
+  return targets.map((_,j)=>sources[owner[j+1]-1])
+}
+
+function linkAnswers(reduced){
+  const group=$('.glyph-pixels'), items=$$('.answers details')
+  const shapes=faqShapes()
+  const selected=()=>Math.max(0,items.findIndex(el=>el.open))
+  const move=(x,y)=>'translate('+x+'px,'+y+'px)'
+  let current=selected(), changed=false
+  const cubes=shapes[current].map(()=>{
+    const el=document.createElementNS(group.namespaceURI,'use')
+    el.setAttribute('href','#ask-cube')
+    el.classList.add('faq-cube')
+    return el
+  })
+  function place(el,target){
+    el.style.transform=move(target.x,target.y)
+    el.style.color=target.color
+    el.classList.toggle('faq-dot',target.dot)
+    group.append(el)
+  }
+  cubes.forEach((el,i)=>place(el,shapes[current][i]))
+
+  function stop(){
+    for(const animation of group.getAnimations({subtree:true}))animation.cancel()
+  }
+  reduced.addEventListener('change',()=>{if(reduced.matches)stop()})
+  function draw(){
+    const index=selected()
+    if(index===current)return
+    changed=true
+    current=index
+    const targets=shapes[index]
+    // Snapshot every in-flight pose before changing any styles or paint order.
+    const sources=cubes.map(el=>{
+      const style=getComputedStyle(el), matrix=new DOMMatrixReadOnly(style.transform)
+      return {el,x:matrix.e,y:matrix.f,opacity:style.opacity,color:style.color}
+    })
+    stop()
+    const assigned=matchCubes(sources,targets)
+    targets.forEach((to,i)=>{
+      const from=assigned[i], el=from.el
+      place(el,to)
+      if(reduced.matches)return
+      const dx=to.x-from.x, dy=to.y-from.y, distance=Math.hypot(dx,dy)
+      const bend=Math.min(.14,12/(distance||1))
+      // A shallow curve and a short ripple from top to bottom.
+      const frames=Array.from({length:7},(_,k)=>{
+        const t=k/6, arc=Math.sin(t*Math.PI)*bend
+        return {transform:move(from.x+dx*t-dy*arc,from.y+dy*t+dx*arc)}
+      })
+      Object.assign(frames[0],{color:from.color,opacity:from.opacity})
+      Object.assign(frames[6],{color:to.color,opacity:1})
+      el.animate(frames,{duration:490+Math.min(110,distance),delay:to.y*.26,
+        easing:'cubic-bezier(.32,0,.22,1)',fill:'backwards'})
+    })
+  }
+  items.forEach(item=>item.addEventListener('toggle',draw))
+
+  // Only the first reveal scatters blocks. Subsequent changes stay continuous.
+  return function assemble(){
+    if(changed||reduced.matches)return
+    shapes[current].forEach(({x,y},i)=>{
+      const side=Math.sign(x-72)||(i%2?1:-1)
+      const dx=side*(24+i*17%54), dy=i*19%54-27+(y<36?22:y>162?-20:0)
+      cubes[i].animate([{transform:move(x+dx,y+dy),opacity:0},{offset:.35,opacity:1},
+        {offset:.8,transform:move(x,y-1)},{transform:move(x,y)}],
+        {duration:560,delay:y+i*23%86,easing:'cubic-bezier(.2,.72,.28,1)',fill:'backwards'})
+    })
+  }
 }
 
 ;
@@ -2300,11 +2370,13 @@ function startContent(){
   // Animate visible content only. Text remains available even if animations
   // are disabled, or the visitor jumps straight to a fragment or the app.
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  const assemble=linkAnswers(reduced)
   const intro=new IntersectionObserver(records=>{
     for(const {target,isIntersecting} of records){
       if(!isIntersecting)continue
       intro.unobserve(target)
       if(reduced.matches)continue
+        if(target.matches('.glyphs')){assemble();continue}
       target.classList.add('arrive')
       setTimeout(()=>target.classList.remove('arrive'),1500)
     }
@@ -2319,7 +2391,8 @@ function startContent(){
   const watch=new IntersectionObserver(records=>{
     for(const {target,isIntersecting} of records)target.classList.toggle('onstage',isIntersecting)
   })
-  $$('.hero,.dial,.glyphs').forEach(el=>watch.observe(el))
+  intro.observe($('.glyphs'))
+  $$('.hero,.dial').forEach(el=>watch.observe(el))
   footerWave(reduced)
 
   const links=$$('#nav a[href^="#"]')
