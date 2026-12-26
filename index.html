@@ -726,6 +726,12 @@ html:has(#app:not([hidden])){scroll-padding:0;background:#fff;scroll-behavior:au
 @keyframes pop{from{scale:.64;opacity:.14}68%{scale:1.07;opacity:1}}
 @keyframes glyph-lift{from{translate:0 11px}to{translate:0}}
 @keyframes glyph-appear{from{opacity:.2}}
+@keyframes fit-cube{
+  from{translate:var(--dx) var(--dy);opacity:0}
+  35%{opacity:1}
+  80%{translate:0 -1px}
+  to{translate:0 0}
+}
 @keyframes current-dash{to{stroke-dashoffset:-42}}
 @keyframes pass{from{translate:-10px;opacity:.3}}
 @media(prefers-reduced-motion:no-preference){
@@ -754,8 +760,9 @@ html:has(#app:not([hidden])){scroll-padding:0;background:#fff;scroll-behavior:au
   .legend button.arrive,.answers details.arrive{animation:row-in .52s ease-out calc(var(--order)*68ms) backwards}
   .legend button.arrive:before,.app-tabs a[aria-current]:after{
     transform-origin:left;animation:draw-line .72s cubic-bezier(.24,.84,.28,1) calc(var(--order,0)*90ms) backwards}
-  .glyphs.onstage .glyph-pixels use{animation:glyph-lift .39s cubic-bezier(.19,.75,.21,1)}
-  .glyphs.onstage .glyph-pixels use:last-child{animation-name:glyph-lift,glyph-appear}
+  .glyphs.onstage .glyph-pixels>use{animation:glyph-lift .39s cubic-bezier(.19,.75,.21,1)}
+  .glyphs.onstage .glyph-pixels>use:last-child{animation-name:glyph-lift,glyph-appear}
+  .glyphs.onstage .faq-cube{animation:fit-cube .56s cubic-bezier(.2,.72,.28,1) var(--wait) backwards}
   .answers details{transition:background .24s}
   .answers details[open] p{animation:row-in .28s ease-out}
   .answers summary svg{transition:transform .33s cubic-bezier(.21,.8,.18,1),background .2s,color .2s}
@@ -962,14 +969,21 @@ html:has(#app:not([hidden])){scroll-padding:0;background:#fff;scroll-behavior:au
     <pattern id="specks" width="15" height="15" patternUnits="userSpaceOnUse">
       <circle cx="7.5" cy="7.5" r=".9" fill="#8ca9f8"/>
     </pattern>
-    <g id="ask">
-      <path d="M98 75C98 36 132 12 177 12C225 12 254 37 254 75
-        C254 103 238 116 217 128C201 138 196 143 196 153
-        Q196 161 188 161H155Q147 161 147 153
-        C147 130 156 118 182 101C199 90 204 84 204 73
-        C204 59 193 50 176 50C157 50 148 60 146 76
-        Q145 83 137 83H106Q98 83 98 75Z"/>
-      <circle cx="171.5" cy="205" r="23.5"/>
+    <linearGradient id="ask-lid" x1=".26" y1=".86" x2=".5" y2="0">
+      <stop stop-color="#5696ff"/><stop offset=".75" stop-color="#b1dcff"/><stop offset="1" stop-color="#7eb9ff"/>
+    </linearGradient>
+    <linearGradient id="ask-blue" x1=".22" y1="0" x2=".72" y2="1">
+      <stop stop-color="#598bff"/><stop offset=".27" stop-color="#3365ff"/><stop offset="1" stop-color="#1d42ec"/>
+    </linearGradient>
+    <linearGradient id="ask-blue-side" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#234bd4"/><stop offset="1" stop-color="#0b218e"/>
+    </linearGradient>
+    <g id="ask-cube" stroke-width=".95" stroke-linejoin="round">
+      <path d="M0 0 6 -5.5H22L16 0Z" fill="url(#ask-lid)" stroke="#3875ef"/>
+      <path d="M16 0 22 -5.5V10.5L16 16Z" fill="url(#ask-blue-side)" stroke="#0c289b"/>
+      <rect width="16" height="16" rx="1.6" fill="url(#ask-blue)" stroke="#1539cb"/>
+      <rect width="16" height="16" rx="1.6" fill="currentColor" stroke="none"/>
+      <path d="M.65 14V1.6Q.65 .6 1.6 .6H15L21 -4.5" fill="none" stroke="#d9eaff" stroke-opacity=".74" stroke-width=".9"/>
     </g>
     <path id="unavailable" d="M92 68 118 42Q123 37 128 42L173 87 218 42Q223 37 228 42L254 68Q259 73 254 78L209 123 254 168Q259 173 254 178L228 204Q223 209 218 204L173 159 128 204Q123 209 118 204L92 178Q87 173 92 168L137 123 92 78Q87 73 92 68Z"/>
     <g id="transfer-symbol">
@@ -1111,18 +1125,47 @@ function openGuide() {
   docs.showModal()
   docs.scrollTop = 0
 }
+function cubeQuestion(){
+  // Fractional offsets round the shoulder without bending the cube faces.
+  // Column offsets for the arch, followed by horizontal runs down the hook.
+  const cells=[]
+  const crown=[2.25,1.16,.45,.09,0,.09,.45,1.16,2.22]
+  const heights=[2,3,2,2,2,2,2,3,3]
+  crown.forEach((top,x)=>{
+    for(let i=0;i<heights[x];i++)cells.push([x,top+i])
+  })
+  const stem=[7,6.14,4.9,3.8,3.5,3.5]
+  stem.forEach((left,i)=>{
+    cells.push([left,4.16+i])
+    if(i)cells.push([left+1,4.16+i])
+  })
+  for(const x of [3.5,4.5])for(const y of [10.97,11.97])cells.push([x,y,true])
+  // Farther cubes first so the top and right facets meet cleanly.
+  cells.sort(([x,y],[a,b])=>y-b||a-x)
+  const blocks=cells.map(([x,y,dot],k)=>{
+    const light=Math.max(0,.27-.026*y-.019*x)
+    const side=x===4 ? (k%2?1:-1) : Math.sign(x-4)
+    const dx=side*(24+k*17%54)
+    const dy=(k*19%54-27)+(y<2?22:y>9?-20:0)
+    const wait=Math.round(19*y+(k*23%86))
+    const style='--dx:'+dx+'px;--dy:'+dy+'px;--wait:'+wait+'ms;color:rgb(165 218 255 / '+light.toFixed(2)+')'
+    return '<use class="faq-cube'+(dot?' faq-dot':'')+'" href="#ask-cube" x="'+(18*x).toFixed(2)+
+      '" y="'+(18*(y+.046*(x-4))).toFixed(2)+'" style="'+style+'"/>'
+  })
+  return '<g transform="translate(101.6 16.3) scale(.94444)">'+blocks.join('')+'</g>'
+}
 function linkAnswers() {
   const group = $('.glyph-pixels')
   const items = $$('.answers details')
-  const icons = ['ask','unavailable','transfer-symbol','return-symbol','history-symbol']
+  const question=cubeQuestion()
+  const icons = ['unavailable','transfer-symbol','return-symbol','history-symbol']
   let current=-1
   function draw(){
     const index=Math.max(0,items.findIndex(el=>el.open))
     if(index===current)return
     current=index
-    // All faces share a single silhouette. The shallow extrusion gives
-    // the mark a continuous edge and keeps its dot centered under the stem.
-    const shape='#'+icons[index]
+    if(index===0){group.innerHTML=question;return}
+    const shape='#'+icons[index-1]
     const layers=[]
     for(let z=14;z>0;z--){
       layers.push('<use href="'+shape+'" x="'+z+'" y="'+z*.6+'" fill="url(#glyph-side)" stroke="url(#glyph-side)" stroke-width="1.2"/>')
