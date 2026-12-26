@@ -272,8 +272,6 @@ dialog .note{font-size:14px;color:var(--quiet);line-height:1.45;margin-top:16px}
 .slice{transition:opacity .24s,stroke-width .24s,stroke-dasharray .6s,stroke-dashoffset .6s}
 .segments:has(.lit) .slice:not(.lit){opacity:.35}
 .segments .slice.lit{stroke-width:25}
-.dial .mint{transition:transform .65s cubic-bezier(.2,.7,.25,1)}
-.dial:has(.lit) .mint{transform:rotate(8deg) scale(1.045)}
 .holding{align-self:end}
 .holding .eyebrow{color:#97b1ff}
 .holding h2{font-size:clamp(78px,8.6vw,159px);font-weight:520;letter-spacing:-.064em;margin-top:22px;line-height:1}
@@ -292,8 +290,6 @@ dialog .note{font-size:14px;color:var(--quiet);line-height:1.45;margin-top:16px}
 #faq{display:grid;grid-template-columns:36% 60%;gap:4%;align-items:start}
 .faq-lead{padding-top:12px;position:relative}
 .glyphs{display:block;width:82%;max-width:450px;height:auto;stroke:none;margin:clamp(25px,3vw,64px) 0 0}
-.glyph-pixels g{animation:tile-in .36s ease-out}
-@keyframes tile-in{from{transform:translateY(-7px);opacity:.25}to{transform:none;opacity:1}}
 .faq-lead .link{margin-top:18px;font-size:clamp(16px,1.25vw,22px);gap:8px}
 .faq-lead .link svg{width:17px}
 .answers{display:grid;gap:12px}
@@ -618,6 +614,174 @@ html:has(#app:not([hidden])){scroll-padding:0;background:#fff;scroll-behavior:au
   .amount{margin-block:12px 15px}
   #continue{margin-top:17px}
 }
+
+/* A thin reading indicator shares the header's lower rule. */
+.mast:after{
+  content:"";position:absolute;bottom:-1px;inset-inline:0;height:2px;
+  background:var(--accent);transform-origin:left;transform:scaleX(var(--read,0))
+}
+#nav a{position:relative}
+#nav a[aria-current]{color:var(--accent)}
+@media(min-width:850px){
+  #nav a:after{content:"";position:absolute;height:2px;bottom:2px;inset-inline:0;background:var(--accent);
+    transform-origin:left;transform:scaleX(0);transition:transform .29s cubic-bezier(.2,.8,.3,1)}
+  #nav a:is(:hover,:focus-visible,[aria-current]):after{transform:scaleX(1)}
+}
+.pill.primary,.pill.dark,.final-call .pill{position:relative;isolation:isolate;overflow:hidden}
+:is(.pill.primary,.pill.dark,.final-call .pill):before{
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;background:#fff2;
+  transform:translateY(112%);transition:transform .38s cubic-bezier(.2,.7,.2,1),border-radius .36s
+}
+.final-call .pill:before{background:var(--tint)}
+.pill:is(:hover,:focus-visible):not(:disabled):before{transform:none;border-radius:0}
+.brand img{transition:rotate .54s cubic-bezier(.22,.8,.18,1)}
+.brand:hover img{rotate:120deg}
+.link svg{transition:transform .25s}
+.hero h1 span,.eyebrow{transition:color .4s,translate .55s cubic-bezier(.16,.77,.22,1)}
+.hero:has(#explode[aria-pressed=true]) h1 span:first-child{color:var(--accent);translate:0 -.045em}
+.hero:has(#explode[aria-pressed=true]) h1 span:last-child{color:var(--ink);translate:0 .045em}
+.origins{display:flex;align-items:center;gap:.72em;margin-top:.45em;font-size:.86em}
+.origins button{gap:.34em;min-height:34px;position:relative;font-weight:550;color:var(--ink)}
+.origins .coin{width:1.32em;height:1.32em;transition:rotate .36s,scale .36s}
+.origins .coin svg{width:63%;height:63%}
+.origins button:is(:hover,:focus-visible) .coin{rotate:25deg;scale:1.16}
+.origins button:after{content:"";position:absolute;bottom:1px;inset-inline:0;height:1px;background:currentColor;transform-origin:left;scale:0 1;transition:scale .24s}
+.origins button:is(:hover,:focus-visible):after{scale:1}
+@media(max-width:849px){
+  .origins{justify-content:center;font-size:.93em;margin-top:.22em}
+  .intro .ctas{margin-top:17px}
+}
+@media(max-width:370px){.origins{gap:.6em;font-size:.83em}}
+
+/* The card's secondary action slides out next to the navigation arrow. */
+.send-action{display:flex;align-self:end;gap:10px;align-items:center;pointer-events:none}
+.send-action>span:first-child{font-size:15px;font-weight:560;color:var(--hue);opacity:0;translate:10px 0;
+  transition:opacity .22s,translate .32s}
+#balances button:is(:hover,:focus-visible,:active) .send-action>span:first-child{opacity:1;translate:0}
+#balances .caption,.caption .coin,#balances button:after{transition:translate .35s,rotate .45s,scale .55s}
+#balances button:is(:hover,:focus-visible) .caption{translate:0 -4px}
+#balances button:is(:hover,:focus-visible) .coin{rotate:24deg}
+#balances button:is(:hover,:focus-visible):after{scale:1.18}
+@media(max-width:1100px){
+  .send-action>span:first-child{display:none}
+}
+@media(max-width:749px){.send-action{align-self:center}}
+
+/* The token face doubles as the selected chain's readout. */
+.dial{position:relative;container-type:inline-size}
+.dial .mint{transition:transform .45s cubic-bezier(.21,.74,.19,1),opacity .26s}
+.dial[data-chain] .mint{transform:scale(.8) rotate(-20deg);opacity:0}
+.dial-readout{position:absolute;inset:20%;display:grid;place-items:center;text-align:center;pointer-events:none;
+  opacity:0;transition:opacity .22s}
+.dial[data-chain] .dial-readout{opacity:1}
+.dial-readout .chain{font-size:4.8cqw;letter-spacing:-.035em;gap:.4em}
+.dial-readout .coin{width:1.35em;height:1.35em}
+.dial-readout strong{display:block;font-size:12.6cqw;line-height:1.1;font-weight:530;margin:.6cqw 0 1.3cqw;letter-spacing:-.055em}
+.dial-readout small{font-size:4.4cqw;color:#c4d5ff;font-variant-numeric:tabular-nums}
+.dial-key{position:absolute;translate:-50% -50%;width:clamp(38px,9.5%,70px);aspect-ratio:1;
+  border:3px solid #0c1840;border-radius:50%;color:white;box-shadow:0 0 0 1px #cdd6ff6b,0 5px 13px #0004;
+  transition:scale .3s,box-shadow .3s,left .6s,top .6s}
+.dial-key svg{width:54%;height:54%}
+.dial-key.current{scale:1.16;box-shadow:0 0 0 2px white,0 0 24px #bed9ff66}
+.dial-key:focus-visible{outline-color:white}
+.legend button{position:relative;--track:#ff7a43}
+.legend button:nth-child(2){--track:#45cbff}
+.legend button:nth-child(3){--track:#c283ff}
+.legend button:before{
+  content:"";position:absolute;inset:auto 0 -1px;height:2px;z-index:1;
+  transform-origin:left;transform:scaleX(var(--share));background:var(--track);opacity:.76;
+  transition:transform .55s cubic-bezier(.17,.75,.21,1),opacity .18s
+}
+.legend button.inspecting{background-color:#6989ff1c}
+.legend button.inspecting:before{opacity:1}
+.legend button .chain{transition:translate .27s}
+.legend button.inspecting .chain{translate:6px 0}
+.legend button.inspecting .pct{color:var(--track)}
+@media(max-width:480px){.dial-key{border-width:2px}.legend button.inspecting .chain{translate:2px 0}}
+
+/* Send a fraction of the balance, without animating the amount itself. */
+.amount-track{background:#dee5f4;position:relative;overflow:hidden;border-radius:5px;height:4px;margin-top:13px}
+.amount-track:before{content:"";position:absolute;inset:0;background:var(--accent);transform-origin:left;
+  transform:scaleX(var(--portion,0));transition:transform .36s cubic-bezier(.23,.77,.2,1),background-color .18s}
+.invalid .amount-track:before{background:#cf4026}
+.amount .portions{margin-top:12px}
+.portions button{transition:background-color .22s,color .22s,border-color .22s,transform .22s}
+.portions button.selected,.portions #max.selected{background:var(--accent);border-color:var(--accent);color:#fff}
+#swap svg{transition:transform .4s cubic-bezier(.21,.8,.19,1)}
+#swap.reversed svg{transform:rotate(270deg)}
+.map-node .map-tag{transition:color .23s,background-color .23s,box-shadow .23s,border-color .23s}
+.complete{z-index:1}
+@media(max-width:849px){.amount-track{margin-top:8px;height:3px}.amount .portions{margin-top:8px}}
+
+/* Short entrances are scoped to the current view. No permanent hidden state. */
+@keyframes lift-copy{from{opacity:.14;translate:0 20px}}
+@keyframes lift-line{from{clip-path:inset(0 0 100%);translate:0 .4em}to{clip-path:inset(-12% -10% -20%);translate:0}}
+@keyframes land-card{from{translate:0 34px;opacity:.15;scale:.965}70%{translate:0 -3px;opacity:1;scale:1}}
+@keyframes row-in{from{opacity:.22;translate:0 15px}}
+@keyframes draw-line{from{transform:scaleX(0)}}
+@keyframes fly-arrow{0%{translate:0}44%{translate:9px -9px;opacity:0}46%{translate:-9px 9px;opacity:0}100%{translate:0;opacity:1}}
+@keyframes hint-down{0%,44%,100%{translate:0}24%{translate:0 5px}}
+@keyframes dial-arrive{from{opacity:.28;scale:.9}}
+@keyframes fill-arc{from{stroke-dasharray:0 30000}}
+@keyframes cycle-marks{to{rotate:90deg}}
+@keyframes pop{from{scale:.64;opacity:.14}68%{scale:1.07;opacity:1}}
+@keyframes tile-shift{from{translate:var(--dx) var(--dy);opacity:.35}70%{translate:0 -3px;opacity:1}}
+@keyframes drift-line{from{transform:scale(1.06) translate(-2%,1%)}to{transform:scale(1.13) translate(4%,-4%)}}
+@keyframes current-dash{to{stroke-dashoffset:-42}}
+@keyframes pass{from{translate:-10px;opacity:.3}}
+@media(prefers-reduced-motion:no-preference){
+  .arrive .eyebrow,.arrive :is(.body,.lede,.ctas,.network-tools,.link),.final-call.arrive .pill{
+    animation:lift-copy .55s cubic-bezier(.17,.8,.24,1) .15s backwards
+  }
+  .arrive .eyebrow{animation-delay:0s}
+  .intro.arrive .ctas{animation-delay:.3s}
+  .intro.arrive .origins button{animation:pop .45s cubic-bezier(.2,.7,.3,1) .23s backwards}
+  .intro.arrive .origins button:nth-of-type(2){animation-delay:.32s}
+  .intro.arrive .origins button:nth-of-type(3){animation-delay:.41s}
+  .arrive h1 span,.arrive h2{animation:lift-line .69s cubic-bezier(.17,.78,.22,1) .035s backwards}
+  .intro.arrive h1 span:last-child{animation-delay:.13s}
+  .hero.onstage .scroll svg{animation:hint-down 1.85s ease 2}
+  #nav.open>*{animation:row-in .29s ease-out backwards}
+  #balances button.arrive{animation:land-card .69s cubic-bezier(.21,.78,.24,1) calc(var(--order)*85ms) backwards}
+  #balances button:is(:focus-visible,:hover) .circle svg,.final-call .pill:hover svg{animation:fly-arrow .38s ease-out}
+  .dial.arrive{animation:dial-arrive .65s cubic-bezier(.18,.77,.25,1)}
+  .dial.arrive .slice{animation:fill-arc .84s cubic-bezier(.2,.72,.2,1) .06s backwards}
+  .dial.arrive .slice:nth-child(3){animation-delay:.18s}
+  .dial.arrive .slice:nth-child(4){animation-delay:.3s}
+  .dial.arrive .dial-key{animation:pop .45s ease-out .36s backwards}
+  .dial.arrive .dial-key:nth-child(2){animation-delay:.49s}
+  .dial.arrive .dial-key:nth-child(3){animation-delay:.62s}
+  .dial.onstage .calibration{animation:cycle-marks 24s linear infinite}
+  .dial[data-chain] .dial-readout>div{animation:lift-copy .32s cubic-bezier(.17,.8,.24,1)}
+  .legend button.arrive,.answers details.arrive{animation:row-in .52s ease-out calc(var(--order)*68ms) backwards}
+  .legend button.arrive:before,.app-tabs a[aria-current]:after{
+    transform-origin:left;animation:draw-line .72s cubic-bezier(.24,.84,.28,1) calc(var(--order,0)*90ms) backwards}
+  .glyphs.onstage .glyph-pixels use{animation:tile-shift .46s cubic-bezier(.16,.72,.19,1) var(--lag) backwards}
+  .answers details{transition:background .24s}
+  .answers details[open] p{animation:row-in .28s ease-out}
+  .answers summary svg{transition:transform .33s cubic-bezier(.21,.8,.18,1),background .2s,color .2s}
+  @supports (interpolate-size:allow-keywords){
+    .answers details{interpolate-size:allow-keywords}
+    .answers details::details-content{overflow:clip;block-size:0;transition:block-size .3s cubic-bezier(.25,.76,.22,1),content-visibility .3s allow-discrete}
+    .answers details[open]::details-content{block-size:auto}
+  }
+  footer.onstage .footer-art svg{animation:drift-line 8s ease-in-out alternate infinite}
+  #docs[open] li{animation:lift-copy .44s ease-out backwards}
+  #docs[open] li:nth-child(2){animation-delay:.07s}
+  #docs[open] li:nth-child(3){animation-delay:.14s}
+  #app:not([hidden]) .desk-head,#panel>:is(form,.value,.pair,.estimate,.empty,.summary-route),.log:nth-child(-n+5){
+    animation:row-in .34s cubic-bezier(.2,.8,.26,1) backwards
+  }
+  .log:nth-child(2),#panel>.pair+.pair{animation-delay:55ms}
+  .log:nth-child(3),#panel>.estimate{animation-delay:95ms}
+  .log:nth-child(4){animation-delay:135ms}
+  .log:nth-child(5){animation-delay:175ms}
+  .end-preview .chain,.summary-route>svg{animation:pass .31s ease-out}
+  .complete{animation:pop .47s ease-out backwards}
+  #app[data-page=done] .map-node.arrival .map-tag{animation:pop .44s ease-out .76s}
+  body:not(.still) .atlas:has(.drifting) #current-route{animation:current-dash 1.45s linear infinite}
+  body:has(#docs[open],#nav.open) :is(.dial .calibration,.footer-art svg){animation-play-state:paused}
+}
 </style>
 </head>
 <body id="top">
@@ -670,7 +834,13 @@ html:has(#app:not([hidden])){scroll-padding:0;background:#fff;scroll-behavior:au
       <div class="intro">
         <p class="eyebrow" data-ko="크로스체인 네트워크">Cross-chain network</p>
         <h1><span data-ko="세 가지 체인.">Three chains.</span><span data-ko="하나의 Cluster.">One Cluster.</span></h1>
-        <p class="lede" data-ko="Ember, Frost, Iris 사이를 오가는 CLSTR. 지갑 없이 모의 전송을 체험해 보세요.">Move CLSTR between Ember, Frost and Iris. Try a cross-chain transfer without a wallet.</p>
+        <p class="lede"><span data-ko="지갑 없이 CLSTR 모의 전송을 체험하세요.">Simulate a CLSTR transfer without a wallet.</span>
+          <span class="origins"><span data-ko="출발지">Start from</span>
+            <button type="button"><span class="coin ember"><svg aria-hidden="true"><use href="#ember"/></svg></span>Ember</button>
+            <button type="button"><span class="coin frost"><svg aria-hidden="true"><use href="#frost"/></svg></span>Frost</button>
+            <button type="button"><span class="coin iris"><svg aria-hidden="true"><use href="#iris"/></svg></span>Iris</button>
+          </span>
+        </p>
         <div class="ctas">
           <button data-app class="pill primary"><span data-ko="모의 전송">Try a transfer</span><svg><use href="#arrow"/></svg></button>
           <button data-docs class="pill outline"><svg><use href="#book"/></svg><span data-ko="가이드">Read docs</span></button>
@@ -716,7 +886,8 @@ html:has(#app:not([hidden])){scroll-padding:0;background:#fff;scroll-behavior:au
   </section>
   <section id="token">
     <div class="wrap vault">
-      <div class="dial" aria-hidden="true"><svg viewBox="-320 -320 640 640" fill="none" stroke="none" xmlns="http://www.w3.org/2000/svg">
+      <div class="dial">
+        <svg aria-hidden="true" viewBox="-320 -320 640 640" fill="none" stroke="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="ice" x1="0" y1="0" x2=".93" y2="1">
       <stop stop-color="#91adff"/><stop offset=".18" stop-color="#fff"/><stop offset=".44" stop-color="#dfecff"/>
@@ -758,7 +929,7 @@ html:has(#app:not([hidden])){scroll-padding:0;background:#fff;scroll-behavior:au
     <path d="M-330 0h660M0-330v660M-231-231l462 462M-231 231l462-462" stroke-dasharray="1 5"/>
     <circle r="292"/><circle r="275" stroke-dasharray="1.4 6.6"/><circle r="208"/><circle r="190" stroke-dasharray="2 4"/>
   </g>
-  <g stroke="#b4c4ff">
+  <g class="calibration" stroke="#b4c4ff">
     <path d="M0 -300v16M0 300v-16M-300 0h16M300 0h-16"/>
     <circle r="264" pathLength="360" stroke-dasharray=".25 2.75" stroke-width="9" opacity=".65"/>
     <circle r="265" pathLength="360" stroke-dasharray=".25 29.75" stroke-width="16"/>
@@ -792,7 +963,10 @@ html:has(#app:not([hidden])){scroll-padding:0;background:#fff;scroll-behavior:au
     </g>
   </g>
 </svg>
-</div>
+
+        <div class="dial-readout" aria-hidden="true"></div>
+        <div class="dial-keys"></div>
+      </div>
       <div class="holding">
         <p class="eyebrow" data-ko="전체 모의 잔액">Your demo balance</p>
         <h2>300 <span>CLSTR</span></h2>
@@ -979,11 +1153,18 @@ function linkAnswers() {
     if (index===current) return
     current=index
     const tiles=[]
+    // Move each block from the closest unused point on the previous symbol.
+    const previous=$$('use',group).map(el=>[+el.getAttribute('x'),+el.getAttribute('y')])
     icons[index].forEach((bits,row)=>{
       // Paint from back to front so each tile conceals its neighbour's edge.
       for(let col=6;col>=0;col--) {
         if(!(bits & (64>>col))) continue
-        tiles.push('<use href="#tile" x="'+25*col+'" y="'+25*row+'"/>')
+        const x=25*col,y=25*row
+        const distance=([a,b])=>(a-x)**2+(b-y)**2
+        previous.sort((a,b)=>distance(b)-distance(a))
+        const [sx,sy]=previous.pop()||[x-13,y-25]
+        const vars='--dx:'+(sx-x)+'px;--dy:'+(sy-y)+'px;--lag:'+(row+6-col)*18+'ms'
+        tiles.push('<use href="#tile" x="'+x+'" y="'+y+'" style="'+vars+'"/>')
       }
     })
     group.innerHTML='<g>'+tiles.join('')+'</g>'
@@ -996,6 +1177,7 @@ function prepareCube() {
   if (!labelCube) labelCube=mountSculpture()
 }
 function start() {
+  renderBalances()
   buildMap()
   const flow = animateIslands()
   linkAnswers()
@@ -1051,6 +1233,7 @@ function start() {
     else updateMap()
   }
   startRouting()
+  startContent()
   if(app.hidden)prepareCube()
 }
 
@@ -1071,15 +1254,10 @@ function renderBalances() {
   chains.forEach((name,i) => {
     const card = cards[i], row = legend.children[i] || document.createElement('button')
     if (!row.isConnected) {
-      card.insertAdjacentHTML('beforeend','<span class="caption">'+badge(i)+'<small></small></span><span class="circle">'+icon('jump')+'</span>')
+      card.insertAdjacentHTML('beforeend','<span class="caption">'+badge(i)+'<small></small></span><span class="send-action"><span data-ko="보내기">Send</span><span class="circle">'+icon('jump')+'</span></span>')
       row.innerHTML = badge(i)+'<span class="pct"></span><span class="qty"><span class="share"></span> CLSTR</span>'+icon('jump')
       legend.append(row)
       card.onclick = row.onclick = () => openApp(i)
-      const light = on => {
-        arcs.forEach((arc,index) => arc.classList.toggle('lit',on && index===i))
-      }
-      row.onfocus = row.onpointerenter = () => light(true)
-      row.onblur = row.onpointerleave = () => light(false)
     }
     const label = t('Send from ','출발 체인 ') + name + ', ' + fmt(balances[i]) + ' CLSTR'
     const pct = (balances[i]/300).toLocaleString('en-US',{maximumFractionDigits:1})+'%'
@@ -1088,10 +1266,12 @@ function renderBalances() {
     $('small',card).textContent = fmt(balances[i])+' CLSTR'
     $('.share',row).textContent = fmt(balances[i])
     $('.pct',row).textContent = pct
+    row.style.setProperty('--share',balances[i]/30000)
     arcs[i].setAttribute('stroke-dasharray',balances[i]+' 30000')
     arcs[i].setAttribute('stroke-dashoffset',-offset)
     offset += balances[i]
   })
+  syncDial()
 }
 let draft = '', mode = 'edit'
 const primary = label => '<button class="pill primary" id="continue">' + label + icon('arrow') + '</button>'
@@ -1109,14 +1289,14 @@ function edit() {
     endpoint('to',t('To','도착'))+'</div>'+
     '<div class="amount"><label for="amount">'+t('Amount','보낼 수량')+'<span id="available"></span></label>'+
     '<div class="ticker"><input id="amount" inputmode="decimal" autocomplete="off" placeholder="0.00" maxlength="12" aria-describedby="feedback"><span><img src="'+$('.brand img').src+'" alt="">CLSTR</span></div>'+
-    '<div class="portions"><button type="button" data-part="25">25%</button><button type="button" data-part="50">50%</button><button type="button" data-part="75">75%</button><button type="button" data-part="100" id="max">'+t('Max','전액')+'</button></div></div>'+
+    '<div class="amount-track" aria-hidden="true"></div><div class="portions"><button type="button" data-part="25">25%</button><button type="button" data-part="50">50%</button><button type="button" data-part="75">75%</button><button type="button" data-part="100" id="max">'+t('Max','전액')+'</button></div></div>'+
     '<p role="status" id="feedback" hidden></p>'+
     '<div class="estimate"><span>'+t('Transfer fee','전송 수수료')+'</span><strong>0 CLSTR</strong></div>'+
     '<div class="estimate"><span>'+t('You receive','받는 수량')+'</span><strong id="receive"></strong></div>'+
     primary(t('Review transfer','전송 내역 확인'))+'</form>'
   const field = $('#amount')
   field.value = draft
-  function validate() {
+  function validate(chosen) {
     draft = field.value
     const value = draft.trim().replace(',','.')
     const valid = /^(?:\d+(?:\.\d{0,2})?|\.\d{1,2})$/.test(value)
@@ -1128,6 +1308,13 @@ function edit() {
     $('#feedback').textContent = error
     $('#feedback').hidden = !error
     $('#receive').textContent = fmt(error ? 0 : amount)+' CLSTR'
+    const portion=balances[from]?Math.min(amount/balances[from],1):0
+    $('.amount-track',panel).style.setProperty('--portion',portion)
+    $('.amount',panel).classList.toggle('invalid',!!error)
+    for(const button of $$('.portions button',panel)){
+      const selected=chosen ? button===chosen : amount*100===balances[from]*Number(button.dataset.part)
+      button.classList.toggle('selected',!error && amount>0 && selected)
+    }
     $('#continue').disabled = !!error || !amount
     return !error && amount>0
   }
@@ -1153,12 +1340,16 @@ function edit() {
     to=i
     refresh()
   }
-  $('#swap').onclick = ()=>{ [from,to]=[to,from];refresh() }
+  $('#swap').onclick = e=>{
+    [from,to]=[to,from]
+    e.currentTarget.classList.toggle('reversed')
+    refresh()
+  }
   for(const button of $$('.portions button',panel)) button.onclick=()=>{
     field.value=String(Math.floor(balances[from]*Number(button.dataset.part)/100)/100)
-    validate()
+    validate(button)
   }
-  field.oninput=validate
+  field.oninput=()=>validate()
   $('form',panel).onsubmit=e=>{
     e.preventDefault()
     if (validate()) {
@@ -1218,7 +1409,6 @@ function historyView() {
     openApp(tx.from,tx.to)
   })
 }
-renderBalances()
 
 ;
 const landing=$('#landing'), map=$('#map'), compact=matchMedia('(max-width: 849px)')
@@ -2024,6 +2214,133 @@ function mountSculpture() {
   new ResizeObserver(resize).observe(canvas)
   resize();label();sync()
   return label
+}
+
+;
+// The three keys follow the midpoints of the balance arcs. If the two
+// smaller balances nearly coincide, give their touch targets enough room.
+const dial=$('.dial'), dialInfo=$('.dial-readout')
+let pinned=-1, preview=-1
+function inspectChain(i){
+  preview=i
+  $$('.slice').forEach((arc,k)=>arc.classList.toggle('lit',k===i))
+  $$('.legend button').forEach((row,k)=>row.classList.toggle('inspecting',k===i))
+  $$('.dial-key').forEach((key,k)=>{
+    key.classList.toggle('current',k===i)
+    key.setAttribute('aria-pressed',k===pinned)
+  })
+  if(i<0){
+    delete dial.dataset.chain
+    return
+  }
+  dial.dataset.chain=chains[i]
+  const pct=$$('.legend .pct')[i].textContent
+  dialInfo.innerHTML='<div>'+badge(i)+'<strong>'+pct+'</strong><small>'+fmt(balances[i])+' CLSTR</small></div>'
+}
+function syncDial(){
+  const turns=[]
+  let total=0
+  for(const value of balances){
+    turns.push((total+value/2)/30000)
+    total+=value
+  }
+  const visible=turns.map((_,i)=>i).filter(i=>balances[i]>0)
+  for(let slot=0;slot<visible.length;slot++){
+    const i=visible[slot],next=visible[(slot+1)%visible.length]
+    const space=turns[next]-turns[i]+(next<=i?1:0)
+    if(space<.082){
+      turns[i]-=(.082-space)/2
+      turns[next]+=(.082-space)/2
+    }
+  }
+  chains.forEach((name,i)=>{
+    const key=$$('.dial-key')[i]||document.createElement('button')
+    if(!key.isConnected){
+      key.className='dial-key '+name.toLowerCase()
+      key.innerHTML=icon(name.toLowerCase())
+      $('.dial-keys').append(key)
+      key.onclick=()=>{
+        pinned=pinned===i?-1:i
+        inspectChain(pinned)
+      }
+      for(const el of [key,$$('.legend button')[i]]){
+        el.addEventListener('pointerenter',e=>{if(e.pointerType!=='touch')inspectChain(i)})
+        el.addEventListener('pointerleave',()=>inspectChain(pinned))
+        el.addEventListener('focus',()=>inspectChain(i))
+        el.addEventListener('blur',()=>inspectChain(pinned))
+      }
+    }
+    key.hidden=!balances[i]
+    const angle=turns[i]*2*Math.PI
+    key.style.left=50+Math.sin(angle)*243/6.4+'%'
+    key.style.top=50-Math.cos(angle)*243/6.4+'%'
+    key.setAttribute('aria-label',t('Inspect ','비중 확인 ')+name+', '+fmt(balances[i])+' CLSTR, '+$$('.legend .pct')[i].textContent)
+  })
+  if(!app.hidden || !balances[pinned])pinned=-1
+  inspectChain(pinned)
+}
+function clearDial(){
+  pinned=-1
+  inspectChain(-1)
+}
+
+function startContent(){
+  $$('.origins button').forEach((button,i)=>button.onclick=()=>openApp(i))
+  document.addEventListener('pointerdown',e=>{
+    if(pinned>=0&&!e.target.closest('.dial-key'))clearDial()
+  })
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&preview>=0)clearDial()
+  })
+
+  // Animate visible content only. Text remains available even if animations
+  // are disabled, or the visitor jumps straight to a fragment or the app.
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  const intro=new IntersectionObserver(records=>{
+    for(const {target,isIntersecting} of records){
+      if(!isIntersecting)continue
+      intro.unobserve(target)
+      if(reduced.matches)continue
+      target.classList.add('arrive')
+      setTimeout(()=>target.classList.remove('arrive'),1500)
+    }
+  },{threshold:.08})
+  for(const group of ['.intro','.network-head','#balances button','.holding','.dial',
+    '.legend button','.faq-lead','.answers details','.final-call']){
+    $$(group).forEach((el,i)=>{
+      el.style.setProperty('--order',i)
+      intro.observe(el)
+    })
+  }
+  const watch=new IntersectionObserver(records=>{
+    for(const {target,isIntersecting} of records)target.classList.toggle('onstage',isIntersecting)
+  })
+  $$('.hero,.dial,.glyphs,footer').forEach(el=>watch.observe(el))
+
+  const links=$$('#nav a[href^="#"]')
+  const sections=links.map(link=>$(link.hash))
+  const meter=$('.mast')
+  let scheduled=false,current
+  function locate(){
+    scheduled=false
+    if(landing.hidden)return
+    const range=document.documentElement.scrollHeight-innerHeight
+    const active=sections.findLastIndex(section=>section.getBoundingClientRect().top<=innerHeight*.44)
+    if(current!==active){
+      current=active
+      links.forEach((link,i)=>{
+        if(i===active)link.setAttribute('aria-current','location')
+        else link.removeAttribute('aria-current')
+      })
+    }
+    meter.style.setProperty('--read',range>0?Math.max(0,Math.min(1,scrollY/range)):0)
+  }
+  function update(){
+    if(!scheduled){scheduled=true;requestAnimationFrame(locate)}
+  }
+  addEventListener('scroll',update,{passive:true})
+  new ResizeObserver(update).observe(landing)
+  update()
 }
 
 ;start()
