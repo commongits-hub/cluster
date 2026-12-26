@@ -1424,91 +1424,170 @@ function startRouting() {
 }
 
 ;
-// Positions follow the 1254 x 1254 artwork. Only the river and spillway
-// receive a transparent, moving layer. The island moves as a rigid unit.
+// River cross-sections in the original 1254px island coordinate system.
+// Each row holds y, left bank, right bank and time (seconds relative to the lip).
+// The artwork stays still under a translucent, procedurally lit sheet of liquid.
 const waterways=[
-  { box:[418,510,362,520], edge:808, floor:997, mid:583, span:95, rate:.87,
-    stream:[[630,625,100],[679,674,120],[654,717,152],[599,760,117],[583,815,94]],
-    colors:['#ffffaa','#ff6100','#ffbd0a'], jets:[[574,571,557,603],[622,583,615,624],[679,599,673,643]] },
-  { box:[397,640,406,340], edge:809, floor:946, mid:611, span:165, rate:1.97,
-    stream:[[610,714,85],[653,746,225],[630,780,210],[611,817,151]],
-    colors:['#ffffff','#0683f4','#58faff'] },
-  { box:[441,577,343,390], edge:788, floor:906, mid:595, span:111, rate:1.54,
-    stream:[[684,610,92],[702,653,86],[666,708,104],[597,747,105],[595,795,98]],
-    colors:['#fff6ff','#7b2bff','#f28dff'] }
+  {lip:880, foot:990, duration:1.08, grain:63, seed:35, speed:.53, opacity:100,
+    banks:[[692,611,661,-3.1],[705,568,646,-2.85],[724,536,614,-2.56],
+      [744,529,606,-2.33],[754,535,614,-2.19],[767,552,644,-2.02],
+      [784,605,708,-1.64],[798,622,720,-1.43],[812,626,715,-1.25],
+      [825,624,701,-1.1],[839,594,673,-.84],[851,578,661,-.62],
+      [864,573,654,-.37],[880,571,652,0],[915,570,651],[975,570,653],[1008,558,670]],
+    palette:['c43100','f25400','ff7900','ffac00','ffdc24','ffff94','ffffed']},
+  {lip:832, foot:991, duration:.52, grain:109, seed:201, speed:.4, opacity:58,
+    banks:[[690,563,678,-1.34],[723,593,698,-1.02],[744,616,717,-.78],
+      [760,620,731,-.61],[778,601,739,-.45],
+      [798,577,729,-.26],[817,575,712,-.11],[832,569,701,0],
+      [858,571,692],[904,574,690],[965,568,695],[1004,561,704]],
+    palette:['005779','008fb2','00cadd','44edfb','a7faff','efffff','ffffff']},
+  {lip:857, foot:974, duration:.72, grain:91, seed:383, speed:.56, opacity:74,
+    banks:[[715,527,591,-1.64],[733,521,569,-1.46],[748,486,540,-1.2],
+      [759,462,533,-1.07],[772,470,533,-.92],[791,513,540,-.69],
+      [804,543,592,-.55],[817,576,634,-.39],[835,583,645,-.21],
+      [847,576,650,-.09],[857,571,650,0],[885,571,650],[950,572,650],[989,571,653]],
+    palette:['461095','7332d3','9c53ee','c17af6','edaefd','ffebff','ffffff']}
 ]
-function lightStamp(color) {
-  const c=document.createElement('canvas')
-  c.width=32;c.height=48
-  const g=c.getContext('2d')
-  g.scale(1,1.5)
-  const grad=g.createRadialGradient(16,16,0,16,16,16)
-  grad.addColorStop(0,color);grad.addColorStop(.37,color+'e0');grad.addColorStop(1,color+'00')
-  g.fillStyle=grad;g.fillRect(0,0,32,32)
-  return c
+
+// Periodic value noise, stretched along the current. The broad swells,
+// fine filaments and surface ripples all travel through the same bend.
+let currentTexture
+function makeCurrentTexture(){
+  const tex=new Float32Array(128*512)
+  let state=2669
+  const ease=t=>t*t*(3-2*t)
+  function layer(cols,rows,weight){
+    const knots=Float32Array.from({length:cols*rows},()=>{
+      state=(Math.imul(1664525,state)+1013904223)>>>0
+      return (state/2147483648-1)*weight
+    })
+    const start=new Uint8Array(128),end=new Uint8Array(128),weightX=new Float32Array(128)
+    for(let x=0;x<128;x++){
+      const u=x*cols/128
+      start[x]=u|0;end[x]=(start[x]+1)%cols;weightX[x]=ease(u%1)
+    }
+    for(let y=0;y<512;y++){
+      const v=y*rows/512,a=(v|0)*cols,b=(a+cols)%knots.length,t=ease(v%1)
+      for(let x=0;x<128;x++){
+        const l=start[x],r=end[x],s=weightX[x]
+        const top=knots[a+l]*(1-s)+knots[a+r]*s
+        const bottom=knots[b+l]*(1-s)+knots[b+r]*s
+        tex[y*128+x]+=top*(1-t)+bottom*t
+      }
+    }
+  }
+  layer(9,32,.96)
+  layer(22,44,.72)
+  layer(48,68,.47)
+  layer(61,153,.29)
+  return tex
 }
-function cascade(art,i) {
-  const config=waterways[i],{edge,floor,span,mid,rate,stream,box}=config
-  const [x0,y0,w,h]=box
+
+function spillway(config,scale){
+  const {lip,foot,duration,grain,seed,banks,palette,speed,opacity}=config
+  const first=banks[0][0],last=banks.at(-1)[0]
+  const left=Math.min(...banks.map(b=>b[1])),right=Math.max(...banks.map(b=>b[2]))
+  const width=Math.ceil((right-left)*scale),height=Math.ceil((last-first)*scale)
+  const pixels=new ImageData(width,height),data=pixels.data
+  const colors=new Uint8ClampedArray(256*3)
+  const stops=palette.map(hex=>parseInt(hex,16))
+  for(let i=0;i<256;i++){
+    const p=i*(stops.length-1)/255,k=Math.min(p|0,stops.length-2)
+    for(let j=0;j<3;j++){
+      const shift=16-j*8,a=stops[k]>>shift&255,b=stops[k+1]>>shift&255
+      colors[3*i+j]=a+(b-a)*(p-k)
+    }
+  }
+  const mix=(a,b,f)=>a+(b-a)*f
+  const sat=x=>Math.max(0,Math.min(1,x))
+  const ease=x=>sat(x)**2*(3-2*sat(x))
+  const capacity=width*height
+  const offsets=new Uint32Array(capacity),u=new Uint8Array(capacity)
+  const v=new Float32Array(capacity),bias=new Float32Array(capacity)
+  const eddy=new Float32Array(capacity),detail=new Float32Array(capacity)
+  let count=0,segment=0
+  for(let row=0;row<height;row++){
+    const y=mix(first,last,(row+.5)/height)
+    while(y>banks[segment+1][0])segment++
+    const a=banks[segment],b=banks[segment+1],t=(y-a[0])/(b[0]-a[0])
+    // Tangents follow the shoreline through bends, without a kink at each row.
+    const prev=banks[Math.max(0,segment-1)],next=banks[Math.min(banks.length-1,segment+2)]
+    function bank(k){
+      const m1=(b[k]-prev[k])/(b[0]-prev[0]),m2=(next[k]-a[k])/(next[0]-a[0])
+      return mix(a[k],b[k],ease(t))+(b[0]-a[0])*t*(1-t)*((1-t)*m1-t*m2)
+    }
+    const x1=bank(1),x2=bank(2)
+    // Invert the distance travelled under constant acceleration. Texture
+    // marks stretch as the current turns over the edge and picks up speed.
+    const depth=sat((y-lip)/(foot-lip)),face=ease((y-lip+20)/38)
+    const travel=y<lip?mix(a[3],b[3],t):duration*2*depth/(speed+Math.sqrt(speed*speed+4*(1-speed)*depth))
+    for(let col=0;col<width;col++){
+      const x=mix(left,right,(col+.5)/width)
+      if(x<=x1||x>=x2)continue
+      const f=(x-x1)/(x2-x1),side=2*f-1
+      const hit=foot-10*side*side
+      const foam=ease((y-hit+29)/33)
+      const mask=ease(Math.min(x-x1,x2-x)/10)*ease((y-first)/35)*ease((last-y-10*side*side)/18)
+      if(mask<.01)continue
+      const rim=Math.exp(-(((y-lip+6*side*side)/9)**2))
+      const slot=4*(row*width+col)
+      offsets[count]=slot
+      data[slot+3]=mask*(mix(opacity,176,face)+rim*8-foam*32)
+      u[count]=(f*grain+seed+1.8*Math.sin(f*12+travel*2.5)+foam*4*Math.sin(y*.12+f*11))&127
+      v[count]=seed+travel*64*(1+.095*side*side)+2*Math.sin(11*f)
+      // Shallow ripples gather at the crest. At the foot, the flow fans out
+      // and the fine reflections travel across the pool.
+      const radius=Math.hypot(side*26,(y-hit)*1.9)
+      detail[count]=mix(v[count]*2.7,(seed+duration*64)*2.7+radius,foam)
+      bias[count]=128-25*side*side+rim*76+foam*89+21*depth-14*face
+      eddy[count]=1-face*.69+foam
+      count++
+    }
+  }
+  const tex=currentTexture??=makeCurrentTexture()
+  return {left,first,w:right-left,h:last-first,pixels,paint(seconds){
+    const clock=seconds*64
+    for(let n=0;n<count;n++){
+      const phase=v[n]-clock,k=Math.floor(phase),frac=phase-k
+      const pos=(k*128+u[n])&65535
+      const main=tex[pos]+(tex[(pos+128)&65535]-tex[pos])*frac
+      const ripple=detail[n]-clock*2.05,j=Math.floor(ripple)
+      const p=(j*128+((u[n]+57)&127))&65535
+      const fine=tex[p]+(tex[(p+128)&65535]-tex[p])*(ripple-j)
+      const c=3*Math.max(0,Math.min(255,(bias[n]+main*86+fine*58*eddy[n])|0))
+      const o=offsets[n]
+      data[o]=colors[c];data[o+1]=colors[c+1];data[o+2]=colors[c+2]
+    }
+  }}
+}
+
+const streams=[]
+function surfaceFor(i,small){
+  return streams[i+(small?3:0)]??=spillway(waterways[i],small ? .32 : .5)
+}
+function cascade(art,i){
   const sheet=document.createElement('canvas')
   sheet.className='flow'
   sheet.setAttribute('aria-hidden','true')
-  sheet.width=Math.round(w*.48);sheet.height=Math.round(h*.48)
-  const pct=n=>100*n/1254+'%'
-  Object.assign(sheet.style,{left:pct(x0),top:pct(y0),width:pct(w),height:pct(h)})
   art.append(sheet)
-  const g=sheet.getContext('2d',{alpha:true})
-  g.scale(sheet.width/w,sheet.height/h)
-  g.translate(-x0,-y0)
-  const brush=config.colors.map(lightStamp)
-  function streak(id,x,y,width,height,alpha) {
-    g.globalAlpha=alpha
-    g.drawImage(brush[id],x-width/2,y-height/2,width,height)
-  }
-  // Stable independent lanes, so a stream never changes when a tab is hidden.
-  const seeds=Array.from({length:40},(_,k)=>{
-    const num=j=>(Math.sin((j+113*i)*13.21)*438.76%1+1)%1
-    return {phase:num(7*k),offset:num(7*k+1)-.5,velocity:.77+.49*num(k+421),size:.7+.69*num(k+5)}
-  })
-  return (seconds,count)=>{
-    g.clearRect(x0,y0,w,h)
-    const clock=seconds*rate
-    for(let k=0;k<count;k++){
-      const {phase,offset,velocity,size}=seeds[k]
-      // The downhill current accelerates after it clears the lip.
-      const t=(clock*velocity+phase)%1
-      const fall=t*(.31+.69*t)
-      const yy=edge+(floor-edge)*fall
-      const xx=mid+offset*span*(1-.1*fall)+2*Math.sin(phase*27+fall*4)
-      const length=(29+t*59)*size
-      streak(k%5===1?1:k%3===0?2:0,xx,yy, (k%3===0?27:14)*size,length,.86*Math.sin(Math.PI*t)**.45)
-      if(k<16){
-        const u=(seconds*velocity*(i===0?.53:.85)+phase)%1
-        const pos=u*(stream.length-1),seg=Math.floor(pos),f=pos-seg
-        const a=stream[seg],b=stream[seg+1]
-        const x=a[0]+(b[0]-a[0])*f+offset*(a[2]+(b[2]-a[2])*f)
-        const y=a[1]+(b[1]-a[1])*f
-        streak(k%4===1?1:0,x,y,39*size,12*size,.9*Math.sin(u*Math.PI))
-      }
-      if(k<12){
-        const s=(clock*velocity*.92+phase)%1
-        const lift=i===0?s*139:4*s*(1-s)*size*36
-        const radius=i===0?14:22-12*s
-        streak(k%3===0?2:0,mid+offset*(span*(.95+.43*s)),floor-lift,radius,radius,1-s)
-      }
-      if(i===0&&k<9){
-        const [x,y,endX,endY]=config.jets[k%3]
-        const u=(clock*1.8+phase)%1
-        streak(0,x+(endX-x)*u,y+(endY-y)*u*u,12,24,Math.sin(Math.PI*u))
-        streak(k%2===0?2:0,630+offset*216+11*Math.sin(t*6),708-t*171,11,15,Math.sin(Math.PI*t))
-      }
+  const g=sheet.getContext('2d')
+  const pct=n=>100*n/1254+'%'
+  let surface
+  return (seconds,small)=>{
+    const field=surfaceFor(i,small)
+    if(surface!==field){
+      surface=field
+      sheet.width=field.pixels.width;sheet.height=field.pixels.height
+      Object.assign(sheet.style,{left:pct(field.left),top:pct(field.first),width:pct(field.w),height:pct(field.h)})
     }
+    field.paint(seconds)
+    g.putImageData(field.pixels,0,0)
   }
 }
 function animateIslands() {
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
   let paused=reduced.matches,frame=0,prior=0,time=0
-  let drops=40,samples=0,slow=0
+  let small=false,samples=0,slow=0
   const entries=new Map(), active=new Set()
   function label(){
     for(const el of $$('.flow-control')){
@@ -1521,15 +1600,27 @@ function animateIslands() {
     if(prior){
       const dt=now-prior
       time+=Math.min(50,dt)/1000
-      // Reduce particle density on slower devices, never skip every other frame.
+      // Shrink only the translucent layer on slower devices. Keep smooth timing.
       if(dt>22)slow++
       if(++samples===60){
-        if(slow>15)drops=Math.max(15,drops-10)
+        if(slow>15)small=true
         samples=slow=0
       }
     }
     prior=now
-    for(const item of active) item.paint(time,drops)
+    // Spread first-use setup across frames. Both views reuse the same three
+    // projection maps, and offscreen islands require no preparation.
+    if(!currentTexture)currentTexture=makeCurrentTexture()
+    else {
+      let prepared=false
+      for(const item of active){
+        if(!streams[item.index+(small?3:0)]){
+          if(prepared)continue
+          prepared=true
+        }
+        item.paint(time,small)
+      }
+    }
     frame=requestAnimationFrame(tick)
   }
   function sync() {
